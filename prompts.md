@@ -195,50 +195,70 @@ Revisa la tabla de subpreguntas que acabas de proponer. Comprueba que cada colum
 
 *Usa la IA para generar el código de medidas de tendencia central, dispersión y frecuencias, y para apoyar la interpretación de cada resultado.*
 
-**Prompt 1:**
+Los prompts 1 y 2 son la práctica del Momento 1: el mismo pedido, primero sin técnicas y después con técnicas. La media es una medida univariada, por eso se registran en este apartado.
+
+**Prompt 1 (práctica del Momento 1, versión simple):**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Zero-shot |
+| Objetivo del prompt | Obtener el código que calcula la media de una columna, sin dar contexto |
+| Evidencia del resultado | [`docs/ai_conversations/01_practice_mean.md`](docs/ai_conversations/01_practice_mean.md); commit «feat: add univariate analysis» |
 
 ```text
+¿Cómo calculo la media de una columna en pandas?
+```
 
+**Verificación y ajustes:** La respuesta fue genérica: `pd.read_csv('datos.csv')` y `df['columna'].mean()`, con un archivo y una columna inventados. Es correcta como sintaxis, pero no se puede ejecutar sobre el proyecto y no compara la media con nada. Se descartó y sirvió de punto de comparación para el prompt 2.
+
+**Prompt 2 (práctica del Momento 1, versión mejorada):**
+
+| Campo | Registro |
+|---|---|
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, restricciones, formato de salida |
+| Objetivo del prompt | Obtener código ejecutable sobre el dataset real que compare la media y la mediana del salario, en total y por año |
+| Evidencia del resultado | Sección 4.1 de [`notebooks/analytical_report.ipynb`](notebooks/analytical_report.ipynb); comparación en [`docs/ai_conversations/01_practice_mean.md`](docs/ai_conversations/01_practice_mean.md); commit «feat: add univariate analysis» |
+
+```text
+<rol>Actúa como analista de datos senior que enseña Python a aprendices del SENA.</rol>
+<contexto>Uso pandas 3.1. Mi DataFrame se llama developers y lo cargo desde data/processed/developers.parquet. La columna salary_usd es el salario anual en dólares (Float64, sin nulos) y year es el año de la encuesta (int16, de 2022 a 2025).</contexto>
+<instruccion>Escribe el código que calcula la media de salary_usd para todo el dataset y para cada año, y compárala con la mediana.</instruccion>
+<restricciones>Usa solo pandas. No uses bucles for. Redondea a 0 decimales.</restricciones>
+<formato>Código comentado en español y, debajo, máximo 3 líneas que expliquen por qué en un salario conviene mirar también la mediana.</formato>
 ```
 
 **Verificación y ajustes:**
 
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
+- **Comprobación del código:** se ejecutó sobre los datos reales. Usa la ruta y las columnas del proyecto, cumple las restricciones (solo pandas, sin `for`, redondeo a 0) y dio una media de 91.522 USD frente a una mediana de 72.958 USD.
+- **Diferencia con el prompt 1:** este código sí se pudo usar tal cual en la sección 4.1 del notebook.
+- **Ajuste:** se agregó una línea que calcula cuánto supera la media a la mediana (25,4 %), porque la interpretación citaba un porcentaje que no aparecía en ninguna salida.
 
 **Prompt 3:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, restricciones, formato de salida |
+| Objetivo del prompt | Hacer el análisis univariado completo, con gráficas según la EV08 e interpretaciones que no inventen cifras |
+| Evidencia del resultado | Momento 4 (secciones 4.2 y 4.3) de [`notebooks/analytical_report.ipynb`](notebooks/analytical_report.ipynb); figuras 1 a 5 de [`reports/analytical_report.md`](reports/analytical_report.md); commit «feat: add univariate analysis» |
 
 ```text
-
+<rol>Actúa como estadístico que explica resultados a personas que no son expertas.</rol>
+<instruccion>Haz el análisis univariado. Para salary_usd, work_exp y salary_gdp_ratio calcula media, mediana, desviación estándar, rango, cuartiles e IQR. Para region, exp_level, age y los lenguajes calcula frecuencias absolutas y relativas con value_counts. Representa cada variable con la gráfica que le corresponde según la Tabla 3 de mi EV08. Después de cada resultado escribe una interpretación de 2 a 3 líneas: qué muestra el dato y por qué importa para la pregunta.</instruccion>
+<restricciones>Sigue la Lección 1 del material «Análisis estadístico de datos». No inventes cifras: cada número de una interpretación debe aparecer en una salida del notebook.</restricciones>
 ```
 
 **Verificación y ajustes:**
+
+- **Medidas:** se calcularon con `describe()` y con una función propia que agrega rango, IQR y asimetría, como en la Lección 1 del material.
+- **Gráficas según la Tabla 3 de la EV08:**
+  - Histogramas para las cuantitativas continuas. El salario se muestra en escala logarítmica por su asimetría de 3,69.
+  - Barras ordenadas de mayor a menor para las nominales (región y lenguajes).
+  - Barras en orden natural para las ordinales (nivel de experiencia y edad).
+- **Cifras de las interpretaciones:** se revisaron con un script que busca cada número del texto en las salidas del notebook. Encontró una cifra que nadie había calculado: la IA escribió "una cuarta parte gana menos que el PIB per cápita", pero el valor real es 28,2 %. Se agregó esa salida y se corrigió el texto.
+- **Revisión visual de las figuras:** la etiqueta "Under 18" se tradujo como "Menor de 18" y se agregó el separador de miles al eje Y.
 
 ---
 
