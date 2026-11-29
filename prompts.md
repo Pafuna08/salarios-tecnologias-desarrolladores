@@ -270,46 +270,23 @@ Los prompts 1 y 2 son la práctica del Momento 1: el mismo pedido, primero sin t
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Descomposición o encadenamiento de prompts, cadena de pensamiento (paso a paso), restricciones |
+| Objetivo del prompt | Responder las 4 subpreguntas con `groupby`, `agg` y `pivot_table`, analizar los atípicos y probar una hipótesis sobre Go |
+| Evidencia del resultado | Momento 5 (secciones 5.1 a 5.6) de [`notebooks/analytical_report.ipynb`](notebooks/analytical_report.ipynb); sección 6 de [`reports/analytical_report.md`](reports/analytical_report.md); commit «feat: add bivariate and segment analysis» |
 
 ```text
-
+Con las subpreguntas del apartado 1, respóndelas una por una con groupby, agg y pivot_table. Incluye: correlación y diagrama de dispersión entre dos variables cuantitativas, boxplot de salario por región, gráfico de líneas de la evolución 2022–2025 y la identificación de valores atípicos con la regla de 1,5 × IQR, explicando cómo influyen en los resultados. Agrega una prueba de hipótesis como en la Lección 3 del material: ¿los desarrolladores que usan Go tienen un salario mayor que los que no lo usan? Explica paso a paso cómo formulas H0 y H1, qué prueba eliges y cómo interpretas el valor p.
 ```
 
 **Verificación y ajustes:**
 
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
+- **Primas recalculadas:** las primas por lenguaje y por framework se calcularon de nuevo desde las tablas puente y se compararon con `technology_salary.csv` de la actividad anterior usando `assert np.allclose`. Las 57 coinciden.
+- **Correlaciones:** se calcularon tres coeficientes (Pearson, Spearman y Pearson con el logaritmo del salario), porque la relación entre experiencia y salario no es lineal.
+- **Dispersión:** con 104.096 puntos, la Tabla 3 de la EV08 advierte contra la superposición. Por eso la experiencia se graficó con una muestra aleatoria de 4.000 puntos y una línea de medianas, y el PIB con un punto por país.
+- **Prueba de hipótesis:** sigue la Lección 3 del material. Primero compara las varianzas con `np.var` (2,35 frente a 1,95); después aplica `st.ttest_ind(..., equal_var=False, alternative='greater')`. Se comprobó en la documentación de SciPy 1.18 que `ttest_ind` acepta el parámetro `alternative`.
+- **Corrección de una cifra:** la IA había escrito que la mediana relativa de quienes usan Go era "unos 21 %" mayor, calculado de cabeza con valores redondeados (1,17 / 0,97). Al agregar la salida, el valor exacto es 20,0 %, y se corrigió.
+- **Atípicos:** con la regla de 1,5 × IQR son 4.446 salarios altos (4,3 %). La media cambia −13,1 % y la mediana −4,1 %. Se decidió conservarlos, porque los salarios imposibles ya se habían eliminado en la preparación.
 
 ---
 
