@@ -40,7 +40,7 @@
    Son dos grupos independientes con varianzas distintas (2,35 frente a 1,95), así que se usa `ttest_ind` con `equal_var=False`, como en la Lección 3 del material. Con `alternative='greater'` es una prueba de una cola, porque H₁ dice que quienes usan Go ganan más. El valor p (4,1 × 10⁻⁷⁵) es la probabilidad de ver una diferencia así si H₀ fuera cierta; como es menor que 0,05, se rechaza H₀. Con muestras tan grandes también hay que mirar el tamaño de la diferencia (mediana 20,0 % mayor) y recordar que es una asociación, no una causa.
 
 6. **¿Cómo trataste los valores atípicos?**
-   En la preparación se eliminaron los salarios imposibles: fuera de los percentiles 1–99 de cada año, con un piso de 1.000 y un tope de 1.000.000 USD. En el análisis, la regla de 1,5 × IQR marca 4.446 salarios altos (4,3 %). Se conservaron porque son posibles, la mayoría en América del Norte, y el análisis usa medidas robustas. La comparación con y sin recorte muestra que las primas cambian menos de 2,4 puntos.
+   En la preparación se eliminaron los salarios imposibles: fuera de los percentiles 1–99 de cada año, con un piso de 1.000 y un tope de 1.000.000 USD. En el análisis, la regla de 1,5 × IQR marca 4.446 salarios altos (4,3 %). Se conservaron porque son posibles, la mayoría en América del Norte, y el análisis usa medidas robustas. La comparación con y sin recorte muestra que las primas cambian como mucho 2,4 puntos.
 
 7. **¿Por qué 2025 es diferente de los otros años?**
    En 2025 la encuesta ya no distingue el empleo de tiempo completo (solo `Employed`) y eliminó la pregunta `YearsCodePro`. Por eso la población de 2025 es una aproximación, y la experiencia se unificó con `work_exp`, que en 2022–2024 se completó con `YearsCodePro` (correlación de 0,92 a 0,94).
