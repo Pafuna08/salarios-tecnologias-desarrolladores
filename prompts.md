@@ -298,46 +298,42 @@ Con las subpreguntas del apartado 1, respóndelas una por una con groupby, agg y
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Generación de alternativas, restricciones |
+| Objetivo del prompt | Comparar tres formas de visualizar la prima salarial por lenguaje y elegir la mejor con un criterio explícito |
+| Evidencia del resultado | Celda «Elección del gráfico (apartado 6)» de la sección 5.1 de [`notebooks/analytical_report.ipynb`](notebooks/analytical_report.ipynb); figura [`language_salary_premium.png`](reports/figures/language_salary_premium.png); commit «feat: export report figures» |
 
 ```text
-
+Propón 3 formas de visualizar la prima salarial por lenguaje, con ventajas y desventajas de cada una, y elige la mejor según la Tabla 3 de mi EV08 y el material «Visualización de datos».
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** La IA comparó tres opciones: barras horizontales ordenadas, un gráfico de puntos con la prima bruta y la regional, y un mapa de calor. Eligió las barras, que coinciden con la Tabla 3 de la EV08 para una variable nominal ("barras ordenadas de mayor a menor"). Esa misma tabla dice que hay que evitar más de 12 a 15 categorías, así que se muestran las 10 primas más altas y las 5 más bajas, en lugar de los 34 lenguajes. El mapa de calor no se descartó: se usó para el cruce lenguaje × región, donde sí corresponde.
 
 **Prompt 2:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Delimitadores, restricciones, formato de salida |
+| Objetivo del prompt | Dejar las figuras finales completas y exportadas a `reports/figures/` |
+| Evidencia del resultado | 13 figuras en [`reports/figures/`](reports/figures/) y la función `guardar()` de la configuración del notebook; commit «feat: export report figures» |
 
 ```text
-
+<instruccion>Genera las figuras finales: mínimo 5, de al menos 3 tipos distintos. Cada una con título, ejes con etiqueta y unidad, leyenda cuando aplique y fuente de los datos. Guárdalas con plt.savefig en reports/figures/ con nombres en inglés.</instruccion>
+<restricciones>Solo matplotlib, dpi 150, colores con un propósito, sin elementos decorativos.</restricciones>
 ```
 
 **Verificación y ajustes:**
 
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
+- **Cantidad y tipos:** se generaron 13 figuras de 6 tipos: histograma, barras, diagrama de caja, dispersión, líneas y mapa de calor.
+- **Requisitos de cada figura:** todas tienen título, ejes con unidad, la fuente al pie y se guardaron a 150 dpi con nombres en inglés.
+- **Colores con un propósito:** azul por encima de la referencia y naranja por debajo; un color fijo por región.
+- **Revisión visual:** se abrió cada PNG y se corrigieron cinco detalles:
+  - el mapa de calor mostraba "-0";
+  - las etiquetas de Brasil y Colombia se superponían;
+  - la nota del boxplot por región tapaba un bigote;
+  - el eje Y del histograma no tenía separador de miles;
+  - la edad decía "Under 18".
 
 ---
 
