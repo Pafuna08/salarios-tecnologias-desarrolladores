@@ -92,72 +92,43 @@ Pega aquí el prompt completo, tal como lo escribiste.
 
 *Usa la IA para revisar la pregunta analítica de la EV02 y dividirla en 3 a 5 subpreguntas que se puedan responder con tu dataset.*
 
-> **Ejemplo de registro (bórralo y reemplázalo por el tuyo)**
->
-> | Campo | Registro |
-> |---|---|
-> | Herramienta y versión | Claude (Sonnet) |
-> | Técnica(s) de prompting | Rol, contexto estructurado, formato de salida, restricciones |
-> | Objetivo del prompt | Dividir la pregunta analítica en subpreguntas medibles con mis columnas |
-> | Evidencia del resultado | Sección 3 de `reports/analytical_report.md`, commit `a1b2c3d` |
->
-> ```text
-> Actúa como analista de datos senior. Mi proyecto analiza la deserción escolar en Colombia.
-> Pregunta analítica: ¿Qué factores se asocian con la tasa de deserción en educación media
-> por departamento entre 2018 y 2023?
-> Mi dataset tiene estas columnas: departamento (texto), anio (entero), tasa_desercion (decimal),
-> matricula_total (entero), zona (urbana/rural), cobertura_neta (decimal).
-> Propón entre 3 y 5 subpreguntas que se puedan responder SOLO con estas columnas.
-> Para cada una indica: las columnas que usa, la operación de Pandas sugerida y el tipo de gráfico.
-> Responde en una tabla.
-> ```
->
-> **Verificación y ajustes:** descarté una subpregunta sobre ingresos de los hogares porque esa columna no existe en mi dataset. Cambié el gráfico sugerido para la evolución anual de barras a líneas, según la tabla de la EV08.
-
 **Prompt 1:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, formato de salida, restricciones |
+| Objetivo del prompt | Revisar la pregunta analítica de la EV02 y dividirla en 4 subpreguntas que se puedan responder con las columnas reales del dataset procesado |
+| Evidencia del resultado | Primera versión en [`docs/ai_conversations/02_subquestions.md`](docs/ai_conversations/02_subquestions.md); versión final en la sección 2.1 de [`notebooks/analytical_report.ipynb`](notebooks/analytical_report.ipynb) y en la sección 3 de [`reports/analytical_report.md`](reports/analytical_report.md); commit «feat: add data dictionary and load processed data» |
 
 ```text
-
+<rol>Actúa como analista de datos senior especializado en el mercado laboral tecnológico.</rol>
+<contexto>Proyecto: Tecnologías y salarios de desarrolladores de software. Pregunta analítica (EV02): ¿Qué lenguajes de programación y frameworks se asocian con un salario anual mayor entre desarrolladores profesionales de tiempo completo, y cuánto cambia esa diferencia según los años de experiencia y la región, entre 2022 y 2025? Tipo de análisis: descriptivo (principal) y diagnóstico (complemento). Dataset: data/processed/developers.parquet (una fila por desarrollador) y developer_languages.parquet / developer_frameworks.parquet (una fila por desarrollador y tecnología).</contexto>
+<instruccion>Revisa si la pregunta es clara y medible, y divídela en 4 subpreguntas que se puedan responder SOLO con las columnas reales de esos archivos.</instruccion>
+<formato>Tabla con: subpregunta, columnas que usa, operación de pandas sugerida y tipo de gráfico.</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** La IA confirmó que la pregunta es clara y medible. Propuso precisar tres términos ("se asocian" como asociación y no causa, "región" como la región continental de OWID y "experiencia" como `work_exp`), además de 4 subpreguntas: tecnologías, experiencia, región y evolución en el tiempo. La tabla no se usó tal cual: se revisó con el prompt 2, que encontró errores.
 
 **Prompt 2:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Autoverificación o crítica, descomposición o encadenamiento de prompts, restricciones |
+| Objetivo del prompt | Comprobar que la tabla del prompt 1 usa columnas que existen y gráficos acordes con la Tabla 3 de la EV08 |
+| Evidencia del resultado | Revisión y cambios en [`docs/ai_conversations/02_subquestions.md`](docs/ai_conversations/02_subquestions.md); tabla final en la sección 2.1 del notebook; commit «feat: add data dictionary and load processed data» |
 
 ```text
-
+Revisa la tabla de subpreguntas que acabas de proponer. Comprueba que cada columna existe en los archivos de data/processed/ y que cada gráfico corresponde al tipo de variable según la Tabla 3 de mi EV08 (J:\Games\Ciencia de datos con Python\EV08). Corrige lo que no cumpla y explica cada cambio.
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** Se leyeron las columnas reales de los tres archivos con `pd.read_parquet(...).columns` y la Tabla 3 del documento de la EV08. La revisión encontró cuatro problemas en la primera tabla:
 
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
+1. `salary_rel_group` no existe en `data/processed/`, porque solo se calculó dentro del notebook de preparación. Ahora se calcula en el notebook con `transform`.
+2. `language` y `framework` están en las tablas puente. La operación tiene que empezar con un `merge` por `year` + `response_id`.
+3. Se proponía un gráfico de líneas para el nivel de experiencia, que es ordinal y no temporal. Se cambió por un diagrama de caja.
+4. Faltaba una relación entre dos variables cuantitativas en la SP3. Se agregó la dispersión del PIB per cápita frente al salario por país.
 
 ---
 
@@ -169,46 +140,24 @@ Pega aquí el prompt completo, tal como lo escribiste.
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Rol o persona, delimitadores, restricciones, formato de salida, descomposición o encadenamiento de prompts |
+| Objetivo del prompt | Construir el diccionario de datos con los tipos reales y comprobar si quedó alguna acción de limpieza pendiente del diagnóstico |
+| Evidencia del resultado | Secciones 2.2 y 2.3 de [`notebooks/analytical_report.ipynb`](notebooks/analytical_report.ipynb); sensibilidad del recorte en la sección 3.1 de [`notebooks/data_preparation.ipynb`](notebooks/data_preparation.ipynb) y en `data/processed/salary_trim_sensitivity.csv`; sección 4 de [`reports/analytical_report.md`](reports/analytical_report.md); commit «feat: add data dictionary and load processed data» |
 
 ```text
-
+<rol>Actúa como analista de datos que documenta datasets para un informe.</rol>
+<instruccion>Construye el diccionario de datos de developers.parquet con: variable, descripción, tipo en pandas, tipo de variable estadística (nominal, ordinal, discreta o continua) y unidad. Lee los tipos del archivo real con dtypes; no los supongas. Después compara las acciones propuestas en la sección 6 de reports/data_quality.md con lo que hizo notebooks/data_preparation.ipynb y dime si queda algún problema de calidad pendiente; si queda, corrígelo y documéntalo.</instruccion>
+<formato>Diccionario en tabla Markdown; pendientes en lista.</formato>
 ```
 
 **Verificación y ajustes:**
 
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
+- **Tipos:** se leyeron con `dtypes` y con las categorías de cada variable. El notebook compara los 17 tipos con el diccionario usando `assert`, y coinciden todos.
+- **Clasificación estadística:** se contrastó con la Tabla 2 de la EV08. Por eso `work_exp` quedó como continua (es tiempo, igual que el ejemplo "tiempo de entrega") y `year` como temporal.
+- **Acciones del diagnóstico:** de las diez, la única pendiente era comparar los resultados con y sin el recorte de atípicos. Se agregó al notebook de preparación y se exportó a `salary_trim_sensitivity.csv`. El resultado: la media de 2022 baja de 169.073 a 96.840 USD, la mediana cambia como mucho 1.621 USD y las primas por lenguaje menos de 2,4 puntos.
+- **Comprobación tras el cambio:** al volver a ejecutar el notebook de preparación, los otros seis archivos procesados salieron idénticos (se comparó el md5).
+- **Columnas sin armonizar:** `RemoteWork` y `Currency` se documentaron como "no aplica", porque la pregunta no las usa.
 
 ---
 
@@ -220,46 +169,25 @@ Pega aquí el prompt completo, tal como lo escribiste.
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Contexto estructurado, delimitadores, restricciones, formato de salida |
+| Objetivo del prompt | Crear el notebook con un encabezado por momento, cargar los datos con rutas relativas y validar la carga frente al diccionario |
+| Evidencia del resultado | Configuración y Momento 3 de [`notebooks/analytical_report.ipynb`](notebooks/analytical_report.ipynb); commit «feat: add data dictionary and load processed data» |
 
 ```text
-
+<contexto>Rama feature/analytical-report. Notebook nuevo: notebooks/analytical_report.ipynb.</contexto>
+<instruccion>Crea el notebook con un encabezado Markdown por cada momento de la guía. Importa pandas y matplotlib, carga los datasets procesados con rutas relativas a la raíz del proyecto y valida la carga con shape, dtypes e info(). Comprueba con assert que los tipos coinciden con el diccionario de datos.</instruccion>
+<restricciones>Usa pathlib, sin rutas absolutas como C:\ o J:\. Solo pandas, numpy y matplotlib.</restricciones>
+<formato>Código comentado en español, una idea por celda.</formato>
 ```
 
 **Verificación y ajustes:**
 
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
+- **Ejecución:** el notebook se ejecutó de principio a fin con `jupyter nbconvert --execute`.
+- **Validaciones con `assert`:** pasaron todas: tamaño (104.096 × 17), columnas y tipos iguales al diccionario, orden de las variables ordinales, clave `year` + `response_id` única, salario sin nulos y tablas puente enlazadas con `validate='m:1'`.
+- **Rutas:** se buscaron rutas absolutas en el notebook y no hay ninguna. Las rutas salen de `Path.cwd()`, así que el notebook funciona desde `notebooks/` o desde la raíz.
+- **Dependencias:** Matplotlib no estaba instalado en el entorno. Se instaló la versión 3.11.2 y se agregó a `requirements.txt`.
+- **Ajuste a la salida de la IA:** se agregó una tabla de nulos por columna, para que las cifras de nulos que cita la interpretación se vean en una salida.
 
 ---
 
