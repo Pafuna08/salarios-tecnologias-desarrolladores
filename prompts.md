@@ -480,46 +480,23 @@ Después de los cambios, el script no encuentra ninguna cifra sin respaldo.
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Rol o persona, delimitadores, formato de salida |
+| Objetivo del prompt | Estructurar la sustentación de 8 a 10 minutos y practicar con las preguntas que podría hacer el instructor |
+| Evidencia del resultado | [`docs/presentation_guide.md`](docs/presentation_guide.md); commit «docs: add presentation guide» |
 
 ```text
-
+<rol>Actúa como instructor del SENA que evalúa la sustentación de este proyecto.</rol>
+<instruccion>Propón la estructura de una presentación de 8 a 10 minutos en 5 a 8 diapositivas, con las 2 o 3 visualizaciones clave, y escribe 8 preguntas que podrías hacerme sobre el código, las cifras y las decisiones, cada una con una respuesta corta basada en el proyecto.</instruccion>
+<formato>Una tabla minuto a minuto y una lista numerada de preguntas con respuesta. Guárdalo en docs/presentation_guide.md.</formato>
 ```
 
 **Verificación y ajustes:**
 
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
+- **Estructura:** son 8 diapositivas con una duración total de 9:30 minutos, dentro del rango de 8 a 10. Incluye todo lo que pide la guía para la sustentación: problema, datos y preparación, 2 o 3 visualizaciones, respuesta, recomendaciones, limitaciones y un ejemplo de la bitácora.
+- **Figuras:** las tres elegidas (6, 8 y 12) existen en `reports/figures/` y tienen esos números en el informe.
+- **Respuestas a las 8 preguntas:** se contrastaron con el notebook y el informe. Las cifras citadas (asimetría de 3,69; 25,4 %; −13,1 % y −4,1 %; Spearman de 0,88; +34,6 % y +17,9 % de Ruby; varianzas de 2,35 y 1,95; p = 4,1 × 10⁻⁷⁵; 20,0 %; 4.446 atípicos; correlación de 0,92 a 0,94) aparecen en las salidas.
+- **Código:** las respuestas que explican código (`transform` frente a `agg`, `ttest_ind` con `equal_var=False` y `alternative`) coinciden con las celdas del notebook.
 
 ---
 
