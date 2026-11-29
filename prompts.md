@@ -345,46 +345,45 @@ Propón 3 formas de visualizar la prima salarial por lenguaje, con ventajas y de
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Few-shot, restricciones, formato de salida |
+| Objetivo del prompt | Redactar hallazgos con el formato qué–evidencia–implicación, la respuesta a la pregunta, recomendaciones, limitaciones y próximos pasos, usando solo resultados reales |
+| Evidencia del resultado | Momento 6 de [`notebooks/analytical_report.ipynb`](notebooks/analytical_report.ipynb); secciones 7, 8 y 9 de [`reports/analytical_report.md`](reports/analytical_report.md); commit «docs: add analytical report» |
 
 ```text
-
+Con los resultados reales del notebook, redacta de 3 a 5 hallazgos con el mismo formato de este ejemplo:
+"**Hallazgo:** Go se asocia con un salario mayor en todas las regiones. **Evidencia:** su prima frente a la mediana de la región va de +12,5 % en Oceanía a +42,9 % en Asia. **Implicación:** aprender Go es una apuesta con respaldo en cualquier mercado."
+Después responde la pregunta analítica en un párrafo con cifras, propone al menos 3 recomendaciones que salgan directamente de los hallazgos y lista las limitaciones y los próximos pasos. No inventes cifras.
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** La IA redactó 5 hallazgos con el formato del ejemplo, una respuesta a la pregunta, 5 recomendaciones (cada una indica de qué hallazgo sale), 6 limitaciones y 3 próximos pasos. Las cifras del ejemplo (+12,5 % y +42,9 %) se confirmaron en la tabla `prima_region` del notebook. La primera versión no se dejó tal cual: se revisó con el prompt 2.
 
 **Prompt 2:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Autoverificación o crítica, descomposición o encadenamiento de prompts |
+| Objetivo del prompt | Contrastar cada cifra y cada afirmación con las salidas del notebook y corregir lo que no se sostenga |
+| Evidencia del resultado | Detalle de la revisión en [`docs/ai_conversations/03_findings_self_check.md`](docs/ai_conversations/03_findings_self_check.md); Momento 6 del notebook corregido; commit «docs: add analytical report» |
 
 ```text
-
+Revisa los hallazgos, la respuesta y las recomendaciones que acabas de redactar. Contrasta cada cifra con la salida del notebook donde aparece y marca cualquier afirmación que los datos no sostengan. Corrige lo que encuentres y dime qué cambiaste.
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** Se usó un script que extrae cada número del texto y lo busca en las salidas del notebook con el mismo redondeo. Además, las cifras derivadas se revisaron a mano. Los cambios fueron estos:
 
-**Prompt 3:**
+- **Dos cifras estaban mal:** la IA había escrito "unos 21 %" y el valor real es 20,0 %; "una cuarta parte" era en realidad el 28,2 %.
+- **Ocho cifras eran correctas pero no se veían en ninguna salida:** 25,4 %, 3,12, 6,6, 1,81, 76,8 %, −13,1 %, −4,1 % y 1.621 USD. Se agregaron las salidas que las muestran.
+- **Había afirmaciones causales que los datos no sostienen**, porque la encuesta es de corte transversal:
+  - la implicación del ejemplo, "aprender Go es una apuesta con respaldo en cualquier mercado";
+  - "la decisión con más efecto en el salario";
+  - "tiene más efecto en el salario";
+  - "el mayor aumento ocurre entre 3 y 10 años".
 
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+  Se reescribieron como asociaciones.
 
-```text
-
-```
-
-**Verificación y ajustes:**
+Después de los cambios, el script no encuentra ninguna cifra sin respaldo.
 
 ---
 
@@ -396,46 +395,29 @@ Propón 3 formas de visualizar la prima salarial por lenguaje, con ventajas y de
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude Code, modelo Claude Opus 5.5 (Anthropic), en Visual Studio Code |
+| Técnica(s) de prompting | Rol o persona, delimitadores, restricciones, formato de salida |
+| Objetivo del prompt | Redactar el informe analítico con los 10 apartados de la guía, en APA 7.ª, sin cifras ni referencias inventadas, y exportarlo a PDF |
+| Evidencia del resultado | [`reports/analytical_report.md`](reports/analytical_report.md), [`reports/analytical_report.pdf`](reports/analytical_report.pdf) y el script [`scripts/export_report_pdf.py`](scripts/export_report_pdf.py); commit «docs: add analytical report» |
 
 ```text
-
+<rol>Actúa como redactor técnico de informes analíticos con normas APA 7.ª.</rol>
+<instruccion>Redacta reports/analytical_report.md con los 10 apartados de la guía EV09 (portada, resumen ejecutivo de máximo media página, contexto, datos, metodología con el uso de la IA, resultados con figuras numeradas e interpretadas, respuesta y hallazgos, recomendaciones, limitaciones y próximos pasos, referencias). Exporta también reports/analytical_report.pdf.</instruccion>
+<restricciones>Cada cifra debe coincidir con una salida del notebook. No inventes referencias: usa solo fuentes que puedas comprobar (fuentes de datos, documentación oficial, las referencias de mi EV08) y cita a Claude como asistente de IA en APA 7.ª.</restricciones>
 ```
 
 **Verificación y ajustes:**
 
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
+- **Estructura:** los 10 apartados de la guía, numerados del 1 (portada) al 10 (referencias). La primera versión empezaba a numerar en el resumen ejecutivo y se corrigió.
+- **Figuras:** son 13, numeradas y tituladas al estilo APA, cada una con su nota interpretativa.
+- **Cifras:** cada número del informe se buscó en las salidas de los dos notebooks. Apareció un "99,5 %" calculado y no impreso, y se reemplazó por el 0,5 % sin PIB, que sí aparece en las salidas.
+- **Referencias:** cada una se comprobó.
+  - Las URL respondieron con código 200.
+  - Los DOI que las editoriales bloquean (403) se confirmaron en la API de doi.org (código 1 = el DOI existe).
+  - El indicador del Banco Mundial se confirmó en su API.
+  - Se usaron referencias reales de la EV08 (Cleveland y McGill, Tukey, Wilke, APA) y se agregaron pandas, NumPy, Matplotlib, SciPy, la prueba de Welch y el asistente de IA.
+- **Formato:** número y título de cada figura en líneas separadas; la portada con una línea por dato, porque al principio se unían en un solo párrafo.
+- **PDF:** se generó con Edge en modo headless (19 páginas, 13 imágenes) y se revisó una captura del HTML intermedio.
 
 ---
 
