@@ -41,6 +41,7 @@ p:has(> img) { page-break-inside: avoid; }
 code { font-family: Consolas, monospace; font-size: 9pt; background: #f4f4f4; padding: 0 2px; }
 a { color: #1f4e9c; text-decoration: none; }
 hr { border: none; border-top: 1px solid #ccc; }
+p.ref { padding-left: 2.2em; text-indent: -2.2em; margin: 0.35em 0; }   /* sangría francesa (APA) */
 """
 
 
@@ -57,6 +58,10 @@ def buscar_navegador():
 def main():
     markdown = mistune.create_markdown(plugins=['table', 'strikethrough'])
     cuerpo = markdown(ORIGEN.read_text(encoding='utf-8'))
+    # Las entradas de la lista de referencias llevan sangría francesa, como pide APA
+    inicio, _, referencias = cuerpo.partition('<h2>10. Referencias</h2>')
+    if referencias:
+        cuerpo = inicio + '<h2>10. Referencias</h2>' + referencias.replace('<p>', '<p class="ref">')
     html = (f'<!doctype html><html lang="es"><head><meta charset="utf-8">'
             f'<title>Informe analítico</title><style>{ESTILO}</style></head><body>{cuerpo}</body></html>')
 
