@@ -51,7 +51,11 @@ Todas las cifras de este informe salen de la ejecución de [`notebooks/analytica
 
 **Pregunta analítica (EV02):** ¿Qué lenguajes de programación y frameworks se asocian con un salario anual mayor entre desarrolladores profesionales de tiempo completo, y cuánto cambia esa diferencia según los años de experiencia y la región, entre 2022 y 2025?
 
-**Subpreguntas:**
+Las subpreguntas en que se divide la pregunta se presentan en la Tabla 1.
+
+**Tabla 1**
+
+*Subpreguntas de análisis y gráfico principal de cada una*
 
 | # | Subpregunta | Gráfico principal |
 |---|---|---|
@@ -66,9 +70,15 @@ Todas las cifras de este informe salen de la ejecución de [`notebooks/analytica
 
 ### 4.1 Fuentes y confiabilidad
 
+La Tabla 2 resume las fuentes y su confiabilidad.
+
+**Tabla 2**
+
+*Fuentes de datos y su confiabilidad*
+
 | Fuente | Contenido | Confiabilidad |
 |---|---|---|
-| Stack Overflow Developer Survey 2022, 2023, 2024 y 2025 (Stack Overflow, 2022–2025) | Una fila por persona encuestada: empleo, país, edad, experiencia, tecnologías y salario anual convertido a USD | Es la encuesta pública de desarrolladores más grande y se publica cada año con licencia ODbL y un diccionario de preguntas. Su límite: es voluntaria y el salario es autodeclarado |
+| Stack Overflow Developer Survey 2022, 2023, 2024 y 2025 (Stack Overflow, 2022, 2023, 2024, 2025) | Una fila por persona encuestada: empleo, país, edad, experiencia, tecnologías y salario anual convertido a USD | Encuesta pública anual, con entre 49.191 y 89.184 respuestas por año, que se publica con licencia ODbL y un diccionario de preguntas. Su límite: es voluntaria y el salario es autodeclarado |
 | PIB per cápita PPA, Banco Mundial procesado por Our World in Data (Our World in Data, 2026) | PIB per cápita en USD internacionales constantes de 2021, por país y año | Dato oficial del Banco Mundial, con metodología documentada. Es la fuente principal de PIB |
 | PIB per cápita PPA, NY.GDP.PCAP.PP.CD (Banco Mundial, 2026) | El mismo indicador en USD corrientes | Fuente oficial. Se usa solo para contrastar, porque su unidad cambia con la inflación |
 
@@ -76,7 +86,11 @@ Los datos originales se descargan con `scripts/download_data.py` y no se modific
 
 ### 4.2 Diccionario de datos
 
-Dataset principal: `data/processed/developers.parquet`, con 104.096 filas (una por desarrollador) y 17 columnas.
+Dataset principal: `data/processed/developers.parquet`, con 104.096 filas (una por desarrollador) y 17 columnas, descritas en la Tabla 3.
+
+**Tabla 3**
+
+*Diccionario de datos de `developers.parquet`*
 
 | Variable | Descripción | Tipo en pandas | Tipo de variable | Unidad |
 |---|---|---|---|---|
@@ -118,36 +132,39 @@ La preparación ([`notebooks/data_preparation.ipynb`](../notebooks/data_preparat
 - **Población de interés:** de 277.080 respuestas a 208.418 profesionales, 165.573 de tiempo completo, 107.073 con salario y **104.096 con salario plausible**. Se recortó fuera de los percentiles 1–99 de cada año, con un piso de 1.000 y un tope de 1.000.000 USD.
 - **Combinación:** los cuatro años se apilaron con `concat`, el PIB del Banco Mundial se pasó a formato largo con `melt` y se hizo un `merge` validado con OWID. Solo el 0,5 % de las respuestas quedó sin PIB, todas de países que OWID no cubre.
 
-En esta actividad se cerró la única acción pendiente del diagnóstico: **comparar los resultados con y sin el recorte de atípicos**. El recorte cambia mucho la media (en 2022, de 169.073 a 96.840 USD), pero la mediana cambia como mucho 1.621 USD y las primas por lenguaje menos de 2,4 puntos, sin alterar su orden.
+En esta actividad se cerró la única acción pendiente del diagnóstico: **comparar los resultados con y sin el recorte de atípicos**. El recorte cambia mucho la media (en 2022, de 169.073 a 96.840 USD), pero la mediana cambia como mucho 1.621 USD y las primas por lenguaje como mucho 2,4 puntos, sin alterar su orden.
 
 ## 5. Metodología
 
-**Herramientas.** Python 3.14, pandas 3.1, NumPy 2.5, Matplotlib 3.11, SciPy 1.18, PyArrow 26 y JupyterLab 4.6. El proyecto se versiona con Git y GitHub.
+**Herramientas.** Python 3.14, pandas 3.1 (McKinney, 2010; The pandas development team, 2026), NumPy 2.5 (Harris et al., 2020), Matplotlib 3.11 (Hunter, 2007), SciPy 1.18 (Virtanen et al., 2020), PyArrow 26 y JupyterLab 4.6. Las funciones se usaron y se comprobaron según su documentación oficial (The Matplotlib development team, s. f.; The pandas development team, s. f.; The SciPy community, s. f.). El proyecto se versiona con Git y GitHub, y el informe sigue las normas APA 7.ª (American Psychological Association, 2020).
 
 **Técnicas de análisis:**
 
 - **Univariado:** `describe()`, media, mediana, desviación estándar, rango, cuartiles, rango intercuartílico (IQR) y asimetría. Frecuencias absolutas y relativas con `value_counts()`.
 - **Bivariado y por segmentos:** `groupby().agg()` y `pivot_table()`, y correlaciones de Pearson y de Spearman.
 - **Salario relativo:** se calcula con `groupby().transform('median')`. Cada salario se divide entre la mediana de su año, de su año y región, o de su año, región y nivel de experiencia. La **prima** de una tecnología es la mediana de ese salario relativo menos 1, expresada en porcentaje. Así, una tecnología usada sobre todo en países ricos no aparece como mejor pagada solo por el país.
-- **Atípicos:** regla de 1,5 × IQR (Tukey, 1977), aplicada a todo el dataset y dentro de cada región.
+- **Atípicos:** regla de 1,5 × IQR (Tukey, 1977), aplicada a todo el dataset y dentro de cada región, como en el material de análisis estadístico del curso (*Materiales de ciencia de datos*, s. f.).
 - **Prueba de hipótesis:** prueba t de Welch para dos muestras independientes (Welch, 1947), con `scipy.stats.ttest_ind(equal_var=False, alternative='greater')` y α = 0,05.
 - **Visualización:** el gráfico se eligió según el tipo de variable, con la Tabla 3 de la EV08 (Cleveland y McGill, 1984; Wilke, 2019). Se usó la mediana como medida principal porque el salario es muy asimétrico.
 
 **Uso de la inteligencia artificial.** Cada apartado del proyecto se apoyó en Claude Code con el modelo Claude Opus 5.5 (Anthropic, 2026), dentro de Visual Studio Code. Los prompts, las técnicas aplicadas, la evidencia y la verificación de cada uno están en la bitácora [`prompts.md`](../prompts.md).
 
-- **Técnicas usadas:** rol, contexto estructurado, delimitadores con etiquetas XML, restricciones, formato de salida, *few-shot*, paso a paso, encadenamiento, generación de alternativas y autoverificación.
+- **Técnicas usadas:** rol, contexto estructurado, delimitadores con etiquetas XML, restricciones, formato de salida, *few-shot*, paso a paso, encadenamiento, generación de alternativas y autoverificación, según los materiales de ingeniería de prompts del curso (*Curso de IA generativa*, s. f.; Navia, s. f.).
 - **Cómo se verificó lo que generó la IA:**
   - el notebook se ejecutó completo varias veces;
   - las cargas y uniones se validaron con `assert`;
   - un script contrastó cada cifra del texto con las salidas del notebook;
   - las figuras se revisaron una por una;
-  - las referencias se comprobaron en doi.org y en las páginas de las fuentes.
+  - las referencias se comprobaron en doi.org y en las páginas de las fuentes;
+  - una revisión final contrastó el repositorio con cada requisito de la guía.
 - **Errores de la IA que se corrigieron:**
   - una columna inexistente en la primera tabla de subpreguntas;
   - cifras calculadas de cabeza que no coincidían con los datos (20,0 % en lugar de "unos 21 %");
   - afirmaciones causales que los datos no sostienen.
 
 ## 6. Resultados
+
+Todas las figuras y tablas de esta sección son de elaboración propia con datos de Stack Overflow (2022, 2023, 2024, 2025) y Our World in Data (2026).
 
 ### 6.1 Análisis univariado
 
@@ -250,7 +267,11 @@ La prima de cada lenguaje cambia según la experiencia:
 
 ![Figura 10](figures/salary_by_region_boxplot.png)
 
-*Nota.* Salarios medianos por región:
+*Nota.* Escala logarítmica en el eje vertical; las cajas van de Q1 a Q3 y la línea es la mediana. Las medianas de cada región están en la Tabla 4. Asia es la región más desigual: su media es 1,81 veces la mediana.
+
+**Tabla 4**
+
+*Salario anual mediano por región (2022–2025)*
 
 | Región | Salario mediano (USD) |
 |---|---:|
@@ -261,7 +282,7 @@ La prima de cada lenguaje cambia según la experiencia:
 | Asia | 24.600 |
 | África | 20.447 |
 
-América del Norte paga 6,6 veces lo que África. Asia es la región más desigual: su media es 1,81 veces la mediana.
+*Nota.* América del Norte paga 6,6 veces lo que África.
 
 **Figura 11**
 
@@ -291,7 +312,11 @@ América del Norte paga 6,6 veces lo que África. Asia es la región más desigu
 
 ![Figura 13](figures/median_salary_trend_by_region.png)
 
-*Nota.* Entre 2022 y 2025 subió el salario mediano de todas las regiones:
+*Nota.* Entre 2022 y 2025 subió el salario mediano de todas las regiones (Tabla 5). 2024 baja en casi todas; ese año hubo menos respuestas con salario (18.286). Las primas de los lenguajes más usados se acortan: Go pasa de +28,0 % a +15,5 % y Bash/Shell de +21,2 % a +9,0 %.
+
+**Tabla 5**
+
+*Cambio del salario anual mediano por región entre 2022 y 2025*
 
 | Región | Cambio 2022–2025 |
 |---|---:|
@@ -301,8 +326,6 @@ América del Norte paga 6,6 veces lo que África. Asia es la región más desigu
 | Oceanía | +10,2 % |
 | América del Norte | +7,7 % |
 | África | +4,7 % |
-
-2024 baja en casi todas las regiones; ese año hubo menos respuestas con salario (18.286). Las primas de los lenguajes más usados se acortan: Go pasa de +28,0 % a +15,5 % y Bash/Shell de +21,2 % a +9,0 %.
 
 ### 6.6 Valores atípicos y prueba de hipótesis
 
@@ -323,7 +346,13 @@ América del Norte paga 6,6 veces lo que África. Asia es la región más desigu
 
 ### 7.1 Respuesta
 
-Entre 2022 y 2025, los lenguajes y frameworks de *backend* y sistemas distribuidos se asocian con los salarios más altos frente a la mediana de la región:
+Entre 2022 y 2025, los lenguajes y frameworks de *backend* y sistemas distribuidos se asocian con los salarios más altos frente a la mediana de la región: Scala (+28,6 %), Erlang (+28,3 %), Elixir (+25,0 %) con su framework Phoenix (+26,9 %), Ruby (+17,9 %) con Ruby on Rails (+16,5 %), Go (+16,9 %) y Rust (+12,2 %), mientras que PHP (−16,7 %) y sus frameworks Laravel (−23,3 %) y Symfony (−13,4 %) se asocian con salarios menores. Esa diferencia cambia con la experiencia: Go mantiene su prima en todos los niveles (+16,7 % a +19,9 %), Bash/Shell y C++ pagan más al inicio de la carrera y TypeScript y Java al final. Cambia todavía más con la región: las primas son mucho más amplias en Asia y África (Go +42,9 % y +26,9 %) que en Europa y Oceanía, donde ningún lenguaje supera el +12,6 %. Aun así, la tecnología pesa menos que la experiencia y la región: el salario mediano se multiplica por 3,1 entre los primeros años y más de 20 años, y la mediana de América del Norte es 6,6 veces la de África, mientras que la mayor prima de un lenguaje no llega a +29 %.
+
+La Tabla 6 resume las tecnologías asociadas con los salarios más altos.
+
+**Tabla 6**
+
+*Tecnologías con mayor prima salarial frente a la mediana de su región (2022–2025)*
 
 | Tecnología | Prima frente a la región |
 |---|---:|
@@ -335,14 +364,6 @@ Entre 2022 y 2025, los lenguajes y frameworks de *backend* y sistemas distribuid
 | Go | +16,9 % |
 | Ruby on Rails (framework de Ruby) | +16,5 % |
 | Rust | +12,2 % |
-
-En cambio, PHP (−16,7 %) y sus frameworks Laravel (−23,3 %) y Symfony (−13,4 %) se asocian con salarios menores.
-
-**Experiencia.** Go mantiene su prima en todos los niveles (+16,7 % a +19,9 %). Otras tecnologías pagan más al inicio (Bash/Shell, C++) o al final de la carrera (TypeScript, Java).
-
-**Región.** Las primas son mucho más amplias en Asia y África (Go +42,9 % y +26,9 %) que en Europa y Oceanía (ningún lenguaje supera +12,6 %).
-
-**Peso de la tecnología.** Pesa menos que la experiencia y la región. El salario mediano se multiplica por 3,1 entre los primeros años y más de 20 años, y la mediana de América del Norte es 6,6 veces la de África. La mayor prima de un lenguaje no llega a +29 %.
 
 ### 7.2 Hallazgos clave
 
@@ -374,12 +395,12 @@ En cambio, PHP (−16,7 %) y sus frameworks Laravel (−23,3 %) y Symfony (−13
 
 **Limitaciones:**
 
-1. **Asociación, no causa.** La prima de una tecnología puede reflejar el cargo, el tipo de empresa o el sector.
-2. **La muestra es voluntaria.** Responden usuarios de Stack Overflow, y Europa y América del Norte reúnen el 76,8 %; África y Oceanía tienen pocos casos.
-3. **2025 no distingue el tiempo completo.** La población de ese año es una aproximación.
-4. **Las regiones mezclan países muy distintos.** "Asia" junta a Israel con India.
-5. **El salario es autodeclarado y está en dólares corrientes**, mientras que el PIB está en dólares PPA. La relación salario/PIB es una aproximación.
-6. **Cada persona usa varias tecnologías**, así que las primas no se pueden sumar.
+1. **Cobertura.** Europa y América del Norte reúnen el 76,8 % de las respuestas, y África y Oceanía tienen pocos casos. Además, las regiones mezclan países muy distintos: "Asia" junta a Israel con India.
+2. **Período.** Son solo cuatro encuestas (2022–2025). 2024 y 2025 tienen menos respuestas con salario (18.286 y 16.390), y en 2025 no se distingue el tiempo completo, así que esa población es una aproximación.
+3. **Calidad de los datos.** El salario es autodeclarado y está en dólares corrientes, mientras que el PIB está en dólares PPA: la relación salario/PIB es una aproximación.
+4. **Sesgos.** La encuesta es voluntaria y la responden usuarios de Stack Overflow, que no representan a todos los desarrolladores.
+5. **Variables faltantes.** El dataset no incluye el cargo, el tamaño de la empresa, el sector ni el nivel educativo, que también pueden explicar el salario. Por eso los resultados son asociaciones, no causas.
+6. **Método.** Cada persona usa varias tecnologías, así que las primas no se pueden sumar.
 
 **Próximos pasos:**
 
@@ -397,19 +418,27 @@ Banco Mundial. (2026). *GDP per capita, PPP (current international $)* (NY.GDP.P
 
 Cleveland, W. S., y McGill, R. (1984). Graphical perception: Theory, experimentation, and application to the development of graphical methods. *Journal of the American Statistical Association, 79*(387), 531–554. https://doi.org/10.1080/01621459.1984.10478080
 
-Curso de IA generativa. (s. f.). [Material de formación]. Notion. https://educated-show-144.notion.site/Curso-de-IA-Generativa-3764671e02a180f1af79c6a5b042a8a3
+*Curso de IA generativa*. (s. f.). [Material de formación]. Notion. https://educated-show-144.notion.site/Curso-de-IA-Generativa-3764671e02a180f1af79c6a5b042a8a3
 
 Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., Virtanen, P., Cournapeau, D., Wieser, E., Taylor, J., Berg, S., Smith, N. J., Kern, R., Picus, M., Hoyer, S., van Kerkwijk, M. H., Brett, M., Haldane, A., Fernández del Río, J., Wiebe, M., Peterson, P., … Oliphant, T. E. (2020). Array programming with NumPy. *Nature, 585*, 357–362. https://doi.org/10.1038/s41586-020-2649-2
 
 Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering, 9*(3), 90–95. https://doi.org/10.1109/MCSE.2007.55
 
-Materiales de ciencia de datos. (s. f.). [Material de formación]. Notion. https://educated-show-144.notion.site/Materiales-de-ciencia-de-datos-3fe4671e02a1807aa6cae213e826c33b
+*Materiales de ciencia de datos*. (s. f.). [Material de formación]. Notion. https://educated-show-144.notion.site/Materiales-de-ciencia-de-datos-3fe4671e02a1807aa6cae213e826c33b
+
+The Matplotlib development team. (s. f.). *Matplotlib documentation* (versión 3.11). Recuperado el 29 de noviembre de 2026, de https://matplotlib.org/stable/
 
 McKinney, W. (2010). Data structures for statistical computing in Python. En S. van der Walt y J. Millman (Eds.), *Proceedings of the 9th Python in Science Conference* (pp. 56–61). https://doi.org/10.25080/Majora-92bf1922-00a
 
-Navia, C. (2026). *Fundamentos de prompt engineering: técnicas básicas para diseñar instrucciones efectivas para LLMs* [Diapositivas]. Servicio Nacional de Aprendizaje (SENA).
+Navia, C. (s. f.). *Fundamentos de prompt engineering: técnicas básicas para diseñar instrucciones efectivas para LLMs* [Diapositivas]. Servicio Nacional de Aprendizaje (SENA).
 
 Our World in Data. (2026). *GDP per capita, PPP (constant 2021 international $)* [Conjunto de datos; datos del Banco Mundial procesados por Our World in Data]. https://ourworldindata.org/grapher/gdp-per-capita-worldbank
+
+The pandas development team. (s. f.). *pandas documentation* (versión 3.1). Recuperado el 29 de noviembre de 2026, de https://pandas.pydata.org/docs/
+
+The pandas development team. (2026). *pandas-dev/pandas: Pandas* (versión 3.1.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.3509134
+
+The SciPy community. (s. f.). *scipy.stats.ttest_ind* (SciPy v1.18 Manual). Recuperado el 29 de noviembre de 2026, de https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html
 
 Stack Overflow. (2022). *Stack Overflow Developer Survey 2022* [Conjunto de datos]. https://survey.stackoverflow.co/2022
 
@@ -418,8 +447,6 @@ Stack Overflow. (2023). *Stack Overflow Developer Survey 2023* [Conjunto de dato
 Stack Overflow. (2024). *Stack Overflow Developer Survey 2024* [Conjunto de datos]. https://survey.stackoverflow.co/2024
 
 Stack Overflow. (2025). *Stack Overflow Developer Survey 2025* [Conjunto de datos]. https://survey.stackoverflow.co/2025
-
-The pandas development team. (2026). *pandas-dev/pandas: Pandas* (versión 3.1.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.3509134
 
 Tukey, J. W. (1977). *Exploratory data analysis*. Addison-Wesley.
 
